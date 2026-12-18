@@ -26,11 +26,13 @@ function AdLifecycleManager(): null {
 }
 
 // Logs the route pattern ("(tabs)/explore", "user/[id]") — never raw paths with IDs.
-function useScreenTracking(): void {
+// A null sibling, so a route change re-renders only this, not RootLayout's provider tree.
+function ScreenTracker(): null {
   const screen = useSegments().join('/') || 'index';
   useEffect(() => {
     void logScreenView(screen);
   }, [screen]);
+  return null;
 }
 
 export default function RootLayout(): React.JSX.Element {
@@ -50,8 +52,6 @@ export default function RootLayout(): React.JSX.Element {
     });
   }, []);
 
-  useScreenTracking();
-
   return (
     <ErrorBoundary>
       <GestureHandlerRootView style={styles.flex}>
@@ -60,6 +60,7 @@ export default function RootLayout(): React.JSX.Element {
             <ThemeProvider>
               <StatusBar style="light" />
               <AdLifecycleManager />
+              <ScreenTracker />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(auth)" />
                 <Stack.Screen name="(tabs)" />
