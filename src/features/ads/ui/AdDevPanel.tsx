@@ -82,6 +82,11 @@ function Row({
  * Only renders in development mode.
  */
 export function AdDevPanel(): React.JSX.Element | null {
+  // Production never mounts the panel, so it never subscribes to the stores or ticks.
+  return env.IS_PROD ? null : <AdDevPanelContent />;
+}
+
+function AdDevPanelContent(): React.JSX.Element {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const adState = useAdStore();
@@ -90,12 +95,9 @@ export function AdDevPanel(): React.JSX.Element | null {
   const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
-    if (env.IS_PROD) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-
-  if (env.IS_PROD) return null;
 
   const timeSinceStart = now - adState.appStartTime;
   const timeSinceLastAd = adState.lastInterstitialTime > 0

@@ -63,21 +63,18 @@ Tasks:
      ~/Downloads/ 에 받아두었다"는 확인 요청
    - 확인 후 1-6단계부터 자동화 재개
 
-2. 패키지 확인 — 템플릿에 @react-native-firebase/{app,analytics,crashlytics} 26.x 와
+2. 패키지 확인 — 템플릿에 @react-native-firebase/{app,analytics,crashlytics} 27.x 와
    expo-build-properties 가 이미 있다. measurement.crashlytics=false 면 crashlytics
    패키지·plugin 과 함께 firebase.ts 의 crashlytics import·호출(recordError 는 no-op),
-   patches/@react-native-firebase+crashlytics+*.patch, firebase.json 의 crashlytics_* 키를
-   제거한다 — import 가 남으면 Metro 번들 실패, 패치가 남으면 patch-package 가 CI(EAS)에서
-   exit 1 로 install 을 멈춘다.
+   firebase.json 의 crashlytics_* 키를 제거한다 — import 가 남으면 Metro 번들 실패.
 
 3. Expo plugin 확인 (app.config.ts — 템플릿 기본값 유지)
    plugins:
      - '@react-native-firebase/app'
      - '@react-native-firebase/crashlytics'
-     - ['expo-build-properties', { ios: { useFrameworks: 'dynamic', enableSceneSupport: true } }]
-       RNFB 26 은 Firebase iOS SDK 를 SPM 으로 받으며 SPM 은 dynamic 필수.
-       'static' 단독 금지(pod install 실패) — 정적이 꼭 필요하면 RNFB app plugin
-       { ios: { disableSPM: true } } + 'static' + 모든 RNFB pod forceStaticLinking.
+     - ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }]
+       RNFB 27 은 Firebase iOS SDK 를 SPM 으로만 받으며 SPM 은 dynamic 필수.
+       'static' 금지(pod install 실패). v27 은 disableSPM 정적 opt-out 도 없앴다.
    ios.googleServicesFile / android.googleServicesFile = ./firebase/* (env 로 오버라이드)
 
 4. src/shared/lib/analytics/ (템플릿 구현 확장)

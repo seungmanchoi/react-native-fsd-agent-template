@@ -8,13 +8,13 @@ React Native + Expo template with **Feature-Sliced Design (FSD)** architecture a
 
 ## Tech Stack
 
-- **Framework**: React Native 0.86 + Expo SDK 57 (React 19.2, New Architecture, Hermes)
+- **Framework**: React Native 0.88 + Expo SDK 58 (React 19.3, New Architecture, Hermes)
 - **Routing**: Expo Router (file-based — SDK 56+ forks React Navigation: import from `expo-router`, never `@react-navigation/*`)
 - **State Management**: Zustand (global) + TanStack Query (server)
 - **Styling**: NativeWind (Tailwind CSS for RN)
 - **Form & Validation**: React Hook Form + Zod
 - **API**: Axios with token auto-refresh
-- **TypeScript**: 6.0 strict mode (Expo SDK 57 pins `~6.0`; TS 7 is not supported yet)
+- **TypeScript**: 6.0 strict mode (Expo SDK 58 pins `~6.0`; typescript-eslint does not support TS 7 yet)
 
 ## Harness Engineering Rules (MANDATORY)
 
@@ -198,12 +198,12 @@ Phase 7: Deployment    — /store-deploy
 
 ## Analytics & 핵심 지표 (MANDATORY)
 
-모든 앱은 출시 직후부터 KPI 를 수집한다. PRD 에 북극성 지표 1개와 4축 기본 세트(획득·활성·유지·수익화)를 정의하고, 이벤트는 Firebase Analytics(RN Firebase 26 **modular API**)로 보낸다.
+모든 앱은 출시 직후부터 KPI 를 수집한다. PRD 에 북극성 지표 1개와 4축 기본 세트(획득·활성·유지·수익화)를 정의하고, 이벤트는 Firebase Analytics(RN Firebase 27 **modular API**)로 보낸다.
 
 - 호출은 `@shared/lib/analytics` 래퍼(`initAnalytics`, `logEvent`, `logScreenView`, `recordError`)로만 한다. 이벤트 이름은 `events.ts` 의 `EAnalyticsEvent` 상수, snake_case `동사_명사`, PII 금지
 - 수집은 `env.IS_PROD` 에서만. `firebase.json` 의 `analytics_auto_collection_enabled: false` 를 지우지 않는다. Crashlytics 자동 수집 끄기를 추가하지 않는다
 - `initAnalytics()` 는 루트 `_layout.tsx` **모듈 최상단**에서 호출한다. `screen_view` 는 루트 레이아웃이 라우트 패턴으로 자동 기록한다
-- iOS 는 `expo-build-properties` `useFrameworks: 'dynamic'`(RNFB 26 SPM). 설정 파일은 `./firebase/` 에 두고 커밋하지 않는다
+- iOS 는 `expo-build-properties` `useFrameworks: 'dynamic'`(RNFB 27 은 SPM 전용). 설정 파일은 `./firebase/` 에 두고 커밋하지 않는다
 
 상세(KPI 표, 이벤트 네이밍, 모듈 구조, 수집 시점의 이유, 설정 파일 주입): `docs/rules/analytics.md`. 통합 절차 정본: `.claude/agents/api-integrator.md`
 
@@ -240,7 +240,7 @@ Phase 7: Deployment    — /store-deploy
 
 ## 광고 동의 시퀀스 / eCPM 최적화 (MANDATORY)
 
-AdMob 을 쓰는 앱은 `react-native-google-mobile-ads` **17.0.0 고정**(17.1~17.2 는 Expo plugin 사용 시 Android Gradle 이 깨진다)과 아래 순서를 따른다. 루트 `_layout.tsx` 는 `initializeAdsWithConsent()` 만 `void` 로 부른다.
+AdMob 을 쓰는 앱은 `react-native-google-mobile-ads` **정확한 버전 고정**(현재 17.6.1. 17.1~17.2 처럼 마이너에서도 Android 빌드가 깨진 적이 있어 Android release 빌드로 확인한 버전만 올린다)과 아래 순서를 따른다. 루트 `_layout.tsx` 는 `initializeAdsWithConsent()` 만 `void` 로 부른다.
 
 ```
 UMP (GDPR) consent → iOS ATT → mobileAds().setRequestConfiguration(...) → mobileAds().initialize()
@@ -286,7 +286,7 @@ UMP (GDPR) consent → iOS ATT → mobileAds().setRequestConfiguration(...) → 
 - 프로덕션 빌드 전 `npm run check:store`(app-store-compliance guard) 가 `BLOCKED` 가 아니어야 한다. critical 은 고치거나, 오탐이면 사용자 확인 뒤 진행한다
 - `IS_DEV`/`IS_PROD` 는 `APP_ENV`(`development` | `preview` | `production`)가 정한다. EAS 는 프로필 env, APP_ENV 가 없는 release 빌드는 production 으로 판정한다. `.env` 에 `APP_ENV` 를 넣지 않고, 앱 환경 구분에 `NODE_ENV` 를 쓰지 않는다
 - 스토어 이름과 홈 화면 이름(`app.config.ts` `name`, `withLocalizedAppName`, iOS `name.txt`, Android `title.txt`)을 언어별로 똑같이 맞춘다(30자 이내)
-- 네이티브 변경은 config plugin 으로만 한다(SDK 57 `prebuild` 는 기본 clean)
+- 네이티브 변경은 config plugin 으로만 한다(SDK 57+ `prebuild` 는 기본 clean)
 
 상세(APP_ENV 판정·검증 명령, 앱 이름 규칙, 배포 전 준비·트러블슈팅 문서 위치, Play 프로덕션 액세스 신청): `docs/rules/build-deploy.md`
 

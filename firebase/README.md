@@ -26,12 +26,12 @@ eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./firebase/google
 
 AdMob 은 Firebase Analytics 없이도 동작한다(Analytics SDK 는 선택). 이 템플릿은 KPI 측정을 위해 Analytics 를 기본으로 넣고, AdMob 과 연결하면 광고 노출·수익을 사용자 행동 이벤트와 같은 곳에서 볼 수 있다.
 
-## 빌드 호환성 메모 (Expo SDK 57 / RN Firebase 26)
+## 빌드 호환성 메모 (Expo SDK 58 / RN Firebase 27)
 
-- RN Firebase 26은 Firebase iOS SDK를 **Swift Package Manager**로 가져오고, SPM은 **dynamic frameworks가 필수**다. 템플릿은 `expo-build-properties` → `ios.useFrameworks: 'dynamic'`을 쓴다. `'static'`만 단독으로 쓰면 `pod install`이 실패한다.
+- RN Firebase 27은 Firebase iOS SDK를 **Swift Package Manager로만** 가져오고, SPM은 **dynamic frameworks가 필수**다. 템플릿은 `expo-build-properties` → `ios.useFrameworks: 'dynamic'`을 쓴다. `'static'`을 쓰면 `pod install`이 실패하고, v27은 `disableSPM` 정적 opt-out도 없앴다.
 - 예전 SDK 54 시절의 `forceStaticLinking` / `GoogleUtilities` modular headers / `jsEngine: 'jsc'` 우회는 더 이상 필요 없고 쓰지 않는다 (iOS는 항상 Hermes).
-- RN Firebase 26.4.0의 Crashlytics dSYM 업로드 스크립트는 SPM 모드에서 plist 경로를 잘못 찾아 **모든 iOS 빌드를 실패**시킨다. `patches/@react-native-firebase+crashlytics+26.4.0.patch`(upstream 수정 반영, `postinstall`에서 자동 적용)가 이를 막는다. RN Firebase를 26.4.0보다 올리면 패치를 지운다.
-- 상세: `.claude/skills/orchestrate/references/deploy-build-troubleshooting.md` "RN Firebase 26 iOS 링크 규칙"
+- RN Firebase 27.1.1+의 Crashlytics dSYM 업로드 스크립트는 `ios/<Target>/GoogleService-Info.plist`를 찾고, 업로드가 실패하거나 멈춰도 빌드를 깨지 않는다(26.4.0 때 쓰던 patch-package 패치는 필요 없다).
+- 상세: `.claude/skills/orchestrate/references/deploy-build-troubleshooting.md` "RN Firebase 27 iOS 링크 규칙"
 
 ## 처음 한 번만 — Firebase Console 설정
 

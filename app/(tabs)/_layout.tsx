@@ -1,5 +1,5 @@
 import type { ColorValue } from 'react-native';
-import { Tabs } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@shared/config';
 
@@ -12,7 +12,9 @@ interface ITabIconProps {
 }
 
 function TabIcon({ name, color, size }: ITabIconProps): React.JSX.Element {
-  return <Ionicons name={name} size={size} color={color} />;
+  // RN 0.88 ColorValue also allows number/null, which Ionicons' type rejects. The tab tint
+  // colors are theme hex strings, so a string is all that ever arrives here.
+  return <Ionicons name={name} size={size} color={typeof color === 'string' ? color : undefined} />;
 }
 
 export default function TabLayout(): React.JSX.Element {

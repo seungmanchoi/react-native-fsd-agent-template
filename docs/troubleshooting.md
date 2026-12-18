@@ -44,8 +44,8 @@ npx expo run:ios --device
 
 #### 2. expo-build-properties의 useFrameworks 값
 
-템플릿은 `useFrameworks: 'dynamic'`을 쓴다. RN Firebase 26이 Firebase iOS SDK를 SPM으로 가져오며 SPM은 dynamic frameworks가 필수이기 때문이다.
-`'static'`으로 바꾸지 않는다 — RNFB 기본 SPM 모드와 충돌해 `pod install`이 실패한다. 링크 방식을 바꾼 뒤에는 위 1번처럼 `ios/`를 지우고 clean prebuild 한다.
+템플릿은 `useFrameworks: 'dynamic'`을 쓴다. RN Firebase 27이 Firebase iOS SDK를 SPM으로만 가져오며 SPM은 dynamic frameworks가 필수이기 때문이다.
+`'static'`으로 바꾸지 않는다 — RNFB SPM 모드와 충돌해 `pod install`이 실패한다. 링크 방식을 바꾼 뒤에는 위 1번처럼 `ios/`를 지우고 clean prebuild 한다.
 
 #### 3. 패키지 버전 불일치
 
@@ -59,7 +59,9 @@ npx expo install --check
 npx expo install --fix
 ```
 
-예시: Expo SDK 57에서 `expo-router`는 `~57.0.23`이어야 하는데 다른 SDK 라인(`~6.0.x` 등)으로 설치된 경우. SDK 55부터 Expo 패키지 버전은 SDK 번호를 따른다.
+예시: Expo SDK 58에서 `expo-router`는 `~58.1.1`이어야 하는데 다른 SDK 라인(`~6.0.x` 등)으로 설치된 경우. SDK 55부터 Expo 패키지 버전은 SDK 번호를 따른다.
+
+SDK 를 올린 뒤 `ios/`·`android/` 가 남아 있으면 `APP_ENV=development npx expo prebuild --clean` 을 한 번 돌린다. `npm run ios`/`android`(`expo run:*`)는 있는 네이티브 폴더를 그대로 써서, 예컨대 SDK 57 의 Gradle 9.3.1 wrapper 로는 SDK 58(AGP 9.2, Gradle 9.4.1+) Android 빌드가 설정 단계에서 실패한다.
 
 ---
 

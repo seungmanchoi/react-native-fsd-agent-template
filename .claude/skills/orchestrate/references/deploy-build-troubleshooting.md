@@ -73,29 +73,29 @@ EAS 는 `.easignore` 가 있으면 `.gitignore` 를 보지 않고 이 파일만�
 | `xcodebuild -showBuildSettings` 타임아웃 (fastlane 단계) | Apple Silicon + SPM 의존성(Firebase) 해석 시간 초과. 기본 3초 4회 retry로 부족 | 빌드 명령 앞에 `FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT=180 FASTLANE_XCODEBUILD_SETTINGS_RETRIES=8` 환경변수 설정 (store-build 와 같은 값) |
 | "Multiple commands produce .../InfoPlist.strings" | `app.config.ts`의 `locales` 필드와 `withLocalizedAppName` plugin이 둘 다 PBXVariantGroup을 등록 | `docs/rules/build-deploy.md` "앱 이름 일관성" 항목 참고. plugin은 `locales` 사용 시 자동으로 iOS 처리를 생략함. 각 언어 JSON에 `CFBundleDisplayName` 추가 |
 | `eas submit` "You've already submitted this version" | 동일 `expo.version`이 이미 ASC에 업로드됨 (TestFlight도 동일 version+build 조합 거부) | `app.config.ts`의 `APP_VERSION` 패치(예: 1.0.2 → 1.0.3) 후 재빌드 |
-| `pod install` 실패: "SPM + static linkage is not supported" | RN Firebase 26 기본 SPM 모드에 `useFrameworks: 'static'`을 단독으로 지정 | `expo-build-properties` → `ios.useFrameworks: 'dynamic'` (템플릿 기본). 정적이 꼭 필요하면 아래 opt-out |
-| `Unable to read Google Service plist at path .../ios/GoogleService-Info.plist` ([CP-User] [RNFB] Crashlytics Configuration 단계) | RN Firebase 26.1~26.4.0의 SPM dSYM 업로드 스크립트가 `ios/<Target>/`가 아닌 `ios/` 루트에서 plist를 찾고, 실패하면 빌드를 중단 | 템플릿의 `patches/@react-native-firebase+crashlytics+26.4.0.patch`(upstream a2b7e578 + 비치명 처리, `postinstall: patch-package`)가 해결. 패치 적용 후 `pod install` 재실행. RNFB를 26.4.0보다 올리면 패치 삭제 |
-| 앱이 iOS 27에서 제대로 뜨지 않음 (Xcode 27 / iOS 27 SDK 빌드) | UIScene 라이프사이클 미적용 | `expo-build-properties` → `ios.enableSceneSupport: true` (템플릿 기본, `expo@57.0.23+` 필요) |
+| `pod install` 실패: "SPM + static linkage is not supported" | RN Firebase 26+ SPM 모드에 `useFrameworks: 'static'`을 지정 | `expo-build-properties` → `ios.useFrameworks: 'dynamic'` (템플릿 기본). RNFB 27 은 정적 opt-out 이 없다 |
+| `Unable to read Google Service plist at path .../ios/GoogleService-Info.plist` ([CP-User] [RNFB] Crashlytics Configuration 단계) | RN Firebase 26.1~26.4.0의 SPM dSYM 업로드 스크립트가 `ios/<Target>/`가 아닌 `ios/` 루트에서 plist를 찾고, 실패하면 빌드를 중단 | RNFB 27.1.1+ 로 올린다(upstream a2b7e578 + 비치명 처리 포함). 26.4.0 에 머물러야 하면 27.2.0 의 `ios_config.sh` 를 patch-package 로 적용(`crashlytics-integration.md` 3절) |
+| 앱이 iOS 27에서 제대로 뜨지 않음 (Xcode 27 / iOS 27 SDK 빌드) | UIScene 라이프사이클 미적용 | SDK 58+ 는 prebuild 가 `SceneDelegate` 를 생성하므로 설정 불필요(`enableSceneSupport` 는 no-op). SDK 57 앱만 `expo-build-properties` → `ios.enableSceneSupport: true`(`expo@57.0.23+`) |
 
-### RN Firebase 26 iOS 링크 규칙 (SPM + dynamic frameworks)
+### RN Firebase 27 iOS 링크 규칙 (SPM + dynamic frameworks)
 
-RN Firebase 26.1+는 Firebase iOS SDK를 **Swift Package Manager**로 가져오고, SPM은 **dynamic frameworks가 필수**다. Expo SDK 57 / RN 0.86 / RNFB 26 / `react-native-google-mobile-ads` 17 조합은 Invertase 문서에서 dynamic으로 검증됐다.
+RN Firebase 26.1+는 Firebase iOS SDK를 **Swift Package Manager**로 가져오고(27부터는 SPM 전용), SPM은 **dynamic frameworks가 필수**다. Expo SDK 58 / RN 0.88 / RNFB 27.2 / `react-native-google-mobile-ads` 17.6 조합을 템플릿에서 dynamic으로 빌드해 확인했다.
 
 ```ts
 // app.config.ts (템플릿 기본)
 '@react-native-firebase/app',
 '@react-native-firebase/crashlytics',
-['expo-build-properties', { ios: { useFrameworks: 'dynamic', enableSceneSupport: true } }],
+['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
 ```
 
-- Podfile을 고치는 커스텀 패치 플러그인(예전 `withRNFirebaseStaticBuild`, `RCT_USE_PREBUILT_RNCORE=0`, `use_modular_headers!`)을 쓰지 않는다 — RN 0.81 + static 시절 우회책이며 SDK 57에서는 필요 없다.
+- Podfile을 고치는 커스텀 패치 플러그인(예전 `withRNFirebaseStaticBuild`, `RCT_USE_PREBUILT_RNCORE=0`, `use_modular_headers!`)을 쓰지 않는다 — RN 0.81 + static 시절 우회책이며 SDK 57+ 에서는 필요 없다.
 - `jsEngine: 'jsc'`를 쓰지 않는다. RN 0.81부터 iOS는 항상 Hermes이고, JSC 지정은 React Native DevTools만 막는다.
-- **정적 링크 opt-out** (Firebase를 CocoaPods로 끌어오는 다른 라이브러리와 충돌할 때만): RNFB app plugin `['@react-native-firebase/app', { ios: { disableSPM: true } }]` + `useFrameworks: 'static'` + `forceStaticLinking`에 사용하는 **모든** RNFB pod(`RNFBApp`, `RNFBAnalytics`, `RNFBCrashlytics`, …).
+- **정적 링크 opt-out 은 없다**: RNFB 27 은 Expo plugin `{ ios: { disableSPM: true } }` 이면 prebuild(plugin 평가)에서, Podfile `$RNFirebaseDisableSPM = true` 이면 `pod install` 에서 일부러 실패한다.
 - 로컬 검증: `npx expo prebuild --clean` → `cd ios && pod install` 로그에 `[react-native-firebase] ... Linking FirebaseCore directly into the app target (SPM)`가 보여야 한다.
 
 **버전 고정 메모**
-- `react-native-google-mobile-ads`는 **17.0.0 정확히 고정**. 17.1.0~17.2.0은 Expo config plugin 사용 시 Android Gradle 설정 단계에서 `Cannot get property 'googleMobileAdsJson'`로 실패한다 (invertase/react-native-google-mobile-ads#903). 수정 릴리스가 나오면 Android release 빌드로 확인 후 올린다.
-- 툴체인: Xcode 26.4+ (RNFB는 26.2+), iOS 최소 16.4, Node 22.13+.
+- `react-native-google-mobile-ads`는 **정확한 버전으로 고정**(현재 17.6.1). 17.1.0~17.2.0은 Expo config plugin 사용 시 Android Gradle 설정 단계에서 `Cannot get property 'googleMobileAdsJson'`로 실패했다 (invertase/react-native-google-mobile-ads#903, 17.3.0 수정). 17.3.0 부터 iOS 창을 scene 으로 찾는다(#908). 올릴 때는 Android release 빌드로 확인한다.
+- 툴체인: Xcode 26.4+ (RN 0.88 최소 16.1, RNFB 는 26.2+), iOS 최소 16.4, Node 는 `.nvmrc` 버전(Expo 58 engines: `^22.13 || ^24.3 || ^26 || >=27`, 23·25 불가).
 
 ## Android 빌드 트러블슈팅
 

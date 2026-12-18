@@ -96,19 +96,12 @@ for (const f of tracked.filter((f) =>
   failures.push(`${f}: Firebase config must not be committed`);
 }
 
-// Expo SDK 57: UIScene support is opt-in, and apps built with the iOS 27 SDK need it to launch.
-if (/^[~^]?57\./.test(deps.expo ?? '')) {
-  expect(
-    /enableSceneSupport:\s*true/.test(stripComments(read('app.config.ts'))),
-    'app.config.ts: expo-build-properties ios.enableSceneSupport must stay true (iOS 27 SDK builds)',
-  );
-}
-
-// Pins (CLAUDE.md): AdMob 17.1–17.2 break the Android Gradle config with the Expo plugin.
+// Pins (CLAUDE.md): AdMob ships breaking native changes in minors (17.1–17.2 broke the
+// Android Gradle config with the Expo plugin). Bump this together with an Android release build.
 if (deps['react-native-google-mobile-ads']) {
   expect(
-    deps['react-native-google-mobile-ads'] === '17.0.0',
-    'package.json: react-native-google-mobile-ads must be pinned to exactly 17.0.0',
+    deps['react-native-google-mobile-ads'] === '17.6.1',
+    'package.json: react-native-google-mobile-ads must be pinned to exactly 17.6.1 (the build-verified version)',
   );
 }
 

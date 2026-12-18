@@ -8,10 +8,10 @@ If `~/works/AGENTS.md` exists (the maintainer's personal-app rules: store deploy
 
 React Native + Expo template with Feature-Sliced Design (FSD) and an AI agent harness for the full app lifecycle (idea → plan → spec → design → build → QA → deploy → iterate).
 
-- React Native 0.86 + Expo SDK 57 (React 19.2, New Architecture, Hermes) · TypeScript 6 strict
-- Expo Router 57 — import navigation from `expo-router`, never `@react-navigation/*`
+- React Native 0.88 + Expo SDK 58 (React 19.3, New Architecture, Hermes) · TypeScript 6 strict
+- Expo Router 58 — import navigation from `expo-router`, never `@react-navigation/*`
 - Zustand (client state) · TanStack Query (server state) · NativeWind 4 (Tailwind 3.4) · React Hook Form + Zod · Axios with token refresh
-- AdMob `react-native-google-mobile-ads` **17.0.0 pinned** (UMP + ATT) · RN Firebase 26 (Analytics + Crashlytics, modular API) · expo-secure-store · expo-store-review
+- AdMob `react-native-google-mobile-ads` **exact pin (17.6.1)** (UMP + ATT) · RN Firebase 27 (Analytics + Crashlytics, modular API) · expo-secure-store · expo-store-review
 
 ## Harness in Codex
 
@@ -79,9 +79,9 @@ Full-app builds follow the `orchestrate` skill's phases; post-launch work uses `
 
 - **APP_ENV**: `IS_DEV`/`IS_PROD` come from `APP_ENV` (`development` | `preview` | `production`) set by the EAS profile; the dev npm scripts pin `APP_ENV=development`. Unset means dev bundle → development, release bundle → production (local fastlane builds, which must also export `API_URL` and other profile env). Never put `APP_ENV` in `.env`, never use `NODE_ENV` for app environments.
 - **Firebase config**: files live in `./firebase/` (gitignored). Local builds read them directly, and cloud builds get them too because `.easignore` uploads `firebase/`. Only if `firebase/` is excluded from the archive do cloud builds need file env vars named exactly `GOOGLE_SERVICE_INFO_PLIST` / `GOOGLE_SERVICES_JSON` (`eas env:create --type file --visibility secret`; `eas secret:*` is deprecated).
-- **iOS linking**: `expo-build-properties` `ios.useFrameworks: 'dynamic'` (RNFB 26 uses SPM) and `ios.enableSceneSupport: true`. Never `'static'` alone. No Podfile-patching plugins, no `jsEngine: 'jsc'`.
-- **Pins**: `react-native-google-mobile-ads` stays at 17.0.0 until invertase/react-native-google-mobile-ads#903 is fixed. `patches/@react-native-firebase+crashlytics+26.4.0.patch` must stay until RN Firebase is upgraded past 26.4.0.
-- **Native changes**: `npx expo prebuild` cleans `ios/`/`android/` by default on SDK 57 — change native code through config plugins only.
+- **iOS linking**: `expo-build-properties` `ios.useFrameworks: 'dynamic'` (RNFB 27 is SPM-only). SDK 58 generates the UIScene life cycle itself. Never `'static'`. No Podfile-patching plugins, no `jsEngine: 'jsc'`.
+- **Pins**: `react-native-google-mobile-ads` is an exact version (17.6.1) — AdMob minors have broken native builds (17.1–17.2, invertase/react-native-google-mobile-ads#903). Bump only after an Android release build.
+- **Native changes**: `npx expo prebuild` cleans `ios/`/`android/` by default since SDK 57 — change native code through config plugins only.
 - **Deployment**: use the `store-deploy` plugin skills (install above; maintainer's local source `~/works/store-deploy-plugin/skills/`) (see `CLAUDE.md` "EAS Build & Deploy Rules"). Production builds are local by default: `eas build --local` (apps without an EAS project use their fastlane lane), then submit that artifact with `eas submit --path <file>`. Use cloud EAS Build only when the user asks or the local build fails.
 - **Runtime testing**: drive simulators/emulators with `sim-use` (observe → act → verify with `sim-use ui`); never coordinate-tap with `simctl`/`adb`.
 - **Coding principle (ponytail)**: does it need to exist? → reuse what is here → stdlib → platform → installed deps → one line → minimum code. Fix root causes, not symptoms.
@@ -90,7 +90,7 @@ Full-app builds follow the `orchestrate` skill's phases; post-launch work uses `
 ## Commands
 
 ```bash
-npm install          # also applies patches/ (postinstall)
+npm install
 npm start            # dev server on 127.0.0.1 only (see docs/rules/runtime-testing.md)
 npm run start:lan    # LAN dev server for physical devices; exposes the bundle to the network while running
 npm run ios          # iOS build + run (run `npm start` first)
