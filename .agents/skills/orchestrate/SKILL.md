@@ -20,7 +20,7 @@ description: "React Native + Expo + FSD 앱의 전체 라이프사이클(아이�
 >
 > **통과 기준은 하나다**: `npm run verify`(typecheck · lint · test · check:harness)가 green 이고 CLAUDE.md Hard Threshold 위반이 0 이어야 Phase 를 넘긴다. Stop hook 이 같은 명령을 돌리지만, hook 이 없거나 신뢰되지 않은 환경에서도 직접 실행한다.
 
-**Tech Stack**: React Native 0.86 + Expo SDK 57 + FSD + NativeWind + Zustand + TanStack Query + Axios + TypeScript 6
+**Tech Stack**: React Native 0.88 + Expo SDK 58 + FSD + NativeWind + Zustand + TanStack Query + Axios + TypeScript 6
 
 ### Harness Design Principles (Anthropic)
 

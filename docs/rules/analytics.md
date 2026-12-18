@@ -13,7 +13,7 @@
 | Crashlytics | `@react-native-firebase/crashlytics` | 충돌/예외 리포트 (KPI 신뢰도 보호) |
 | Remote Config (선택) | `@react-native-firebase/remote-config` | 실험/플래그 |
 
-Expo plugin 등록: `app.config.ts` → `plugins: ['@react-native-firebase/app', '@react-native-firebase/crashlytics']` 및 `expo-build-properties`로 iOS `useFrameworks: 'dynamic'` 설정. RN Firebase 26은 Firebase iOS SDK를 **SPM**으로 가져오며 SPM은 dynamic frameworks가 필수다 — `'static'`만 단독으로 쓰면 `pod install`이 실패한다(정적이 꼭 필요하면 RNFB app plugin `{ ios: { disableSPM: true } }` + `'static'` + 모든 RNFB pod을 `forceStaticLinking`). **v26은 namespaced API(`analytics().logEvent`)를 삭제했다** — modular API(`logEvent(getAnalytics(), ...)`)만 쓴다.
+Expo plugin 등록: `app.config.ts` → `plugins: ['@react-native-firebase/app', '@react-native-firebase/crashlytics']` 및 `expo-build-properties`로 iOS `useFrameworks: 'dynamic'` 설정. RN Firebase 27은 Firebase iOS SDK를 **SPM으로만** 가져오며 SPM은 dynamic frameworks가 필수다 — `'static'`을 쓰면 `pod install`이 실패한다(v27은 `disableSPM` 정적 opt-out도 없앴다). **v26부터 namespaced API(`analytics().logEvent`)를 삭제했다** — modular API(`logEvent(getAnalytics(), ...)`)만 쓴다.
 
 ## 측정 표준 KPI (기본 세트)
 

@@ -1,4 +1,4 @@
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 type TAppEnv = 'development' | 'preview' | 'production';
 
@@ -45,7 +45,7 @@ export const env = {
   EAS_PROJECT_ID: extra.eas?.projectId || '',
   IS_DEV: APP_ENV === 'development',
   IS_PROD: APP_ENV === 'production',
-  IS_EXPO_GO: Constants.appOwnership === 'expo',
+  IS_EXPO_GO: Constants.executionEnvironment === ExecutionEnvironment.StoreClient,
 } as const;
 
 export function validateEnv(): void {

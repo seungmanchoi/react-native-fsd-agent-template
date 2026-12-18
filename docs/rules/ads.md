@@ -8,7 +8,7 @@
 
 | 영역 | 패키지 | 비고 |
 |------|--------|------|
-| AdMob SDK | `react-native-google-mobile-ads` **17.0.0 (정확히 고정)** | `AdsConsent` UMP API 포함. v17은 RN 0.86+·New Arch 필수. 17.1.0~17.2.0은 Expo config plugin 사용 시 Android Gradle 설정이 깨진다(invertase/react-native-google-mobile-ads#903) — 수정 릴리스 전까지 `^`로 올리지 않는다 |
+| AdMob SDK | `react-native-google-mobile-ads` **17.6.1 (정확히 고정)** | `AdsConsent` UMP API 포함. v17은 RN 0.86+·New Arch 필수. 17.3.0 부터 iOS 창을 scene 으로 찾는다(#908). 마이너에서도 네이티브 빌드가 깨진 적이 있어(17.1.0~17.2.0 Expo config plugin + Android Gradle, #903, 17.3.0 수정) `^`·`~` 없이 고정하고 Android release 빌드로 확인한 뒤 올린다 |
 | iOS 추적 권한 | `expo-tracking-transparency` | `NSUserTrackingUsageDescription` 필수 |
 | 표준 헬퍼 | `src/features/ads/lib/consent.ts` | `initializeAdsWithConsent()` export |
 

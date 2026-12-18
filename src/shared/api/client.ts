@@ -3,6 +3,7 @@ import axios, {
   AxiosRequestConfig,
   AxiosError,
   InternalAxiosRequestConfig,
+  create,
   isAxiosError,
 } from 'axios';
 import * as SecureStore from 'expo-secure-store';
@@ -100,7 +101,7 @@ const isPublicEndpoint = (url: string | undefined): boolean => {
   return PUBLIC_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 };
 
-export const apiClient: AxiosInstance = axios.create({
+export const apiClient: AxiosInstance = create({
   baseURL: env.API_URL,
   timeout: 10000,
   headers: {

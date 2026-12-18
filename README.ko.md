@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/React_Native-0.86-61DAFB?style=for-the-badge&logo=react&logoColor=white" />
-  <img src="https://img.shields.io/badge/Expo-SDK_57-000020?style=for-the-badge&logo=expo&logoColor=white" />
+  <img src="https://img.shields.io/badge/React_Native-0.88-61DAFB?style=for-the-badge&logo=react&logoColor=white" />
+  <img src="https://img.shields.io/badge/Expo-SDK_58-000020?style=for-the-badge&logo=expo&logoColor=white" />
   <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
   <img src="https://img.shields.io/badge/Feature--Sliced_Design-FSD-orange?style=for-the-badge" />
 </p>
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Expo_Router-57-000020?style=flat-square&logo=expo&logoColor=white" />
+  <img src="https://img.shields.io/badge/Expo_Router-58-000020?style=flat-square&logo=expo&logoColor=white" />
   <img src="https://img.shields.io/badge/Zustand-5-433E38?style=flat-square&logo=zustand&logoColor=white" />
   <img src="https://img.shields.io/badge/TanStack_Query-5-FF4154?style=flat-square&logo=reactquery&logoColor=white" />
   <img src="https://img.shields.io/badge/NativeWind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
@@ -29,10 +29,10 @@
   <img src="https://img.shields.io/badge/Reanimated-4-6236FF?style=flat-square&logo=react&logoColor=white" />
   <img src="https://img.shields.io/badge/Flash_List-2-FF6C37?style=flat-square&logo=shopify&logoColor=white" />
   <img src="https://img.shields.io/badge/Day.js-1.11-FF5F4C?style=flat-square" />
-  <img src="https://img.shields.io/badge/Firebase_Analytics-26-FFCA28?style=flat-square&logo=firebase&logoColor=black" />
+  <img src="https://img.shields.io/badge/Firebase_Analytics-27-FFCA28?style=flat-square&logo=firebase&logoColor=black" />
   <img src="https://img.shields.io/badge/AdMob-17-EA4335?style=flat-square&logo=googleads&logoColor=white" />
   <img src="https://img.shields.io/badge/SecureStore-Keychain%20%7C%20Keystore-4630EB?style=flat-square&logo=expo&logoColor=white" />
-  <img src="https://img.shields.io/badge/Vitest-4-6E9F18?style=flat-square&logo=vitest&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vitest-5-6E9F18?style=flat-square&logo=vitest&logoColor=white" />
 </p>
 
 <p align="center">
@@ -164,9 +164,9 @@ Phase 7: Deployment     /store-deploy → local build (eas build --local) → Ap
 
 | Category | Technology |
 |----------|-----------|
-| Framework | React Native 0.86 + Expo SDK 57 (React 19.2, New Architecture, Hermes) |
+| Framework | React Native 0.88 + Expo SDK 58 (React 19.3, New Architecture, Hermes) |
 | Language | TypeScript 6.0 (strict mode) |
-| Routing | Expo Router 57 (file-based) |
+| Routing | Expo Router 58 (file-based) |
 | Global State | Zustand 5 |
 | Server State | TanStack Query 5 |
 | Styling | NativeWind 4 (Tailwind CSS 3.4) |
@@ -177,9 +177,9 @@ Phase 7: Deployment     /store-deploy → local build (eas build --local) → Ap
 | Bottom Sheet | Native `formSheet` (Expo Router) |
 | Date | Day.js |
 | Lint & Format | ESLint 9 + Prettier 3 |
-| Testing | Vitest 4 |
-| Ads | react-native-google-mobile-ads 17.0.0 (UMP consent + ATT) |
-| Analytics | Firebase Analytics + Crashlytics 26 (modular API, Expo Go 자동 no-op) |
+| Testing | Vitest 5 |
+| Ads | react-native-google-mobile-ads 17.6.1 (UMP consent + ATT) |
+| Analytics | Firebase Analytics + Crashlytics 27 (modular API, Expo Go 자동 no-op) |
 | Secure Storage | expo-secure-store (Keychain / Keystore) |
 | In-App Review | expo-store-review (policy-gated) |
 | i18n | i18n-js |
@@ -213,7 +213,7 @@ UMP(GDPR) 동의  →  iOS ATT 프롬프트  →  setRequestConfiguration()  →
 
 ### Analytics — Firebase (`src/shared/lib/analytics/`)
 
-**Firebase / no-op 어댑터**를 가진 얇은 래퍼(RN Firebase v26 modular API) — Expo Go(네이티브 모듈 없음)에서는 자동으로 no-op으로 폴백하고, 수집은 production 빌드에서만 켜집니다. 화면 조회는 루트 레이아웃이 자동 기록하고, `recordError()`는 Crashlytics로 보냅니다.
+**Firebase / no-op 어댑터**를 가진 얇은 래퍼(RN Firebase v27 modular API) — Expo Go(네이티브 모듈 없음)에서는 자동으로 no-op으로 폴백하고, 수집은 production 빌드에서만 켜집니다. 화면 조회는 루트 레이아웃이 자동 기록하고, `recordError()`는 Crashlytics로 보냅니다.
 
 ```ts
 import { initAnalytics, logEvent, logScreenView } from '@shared/lib/analytics';
@@ -686,11 +686,11 @@ feature/* ← Feature branches
 
 ### iOS — Firebase (SPM + dynamic frameworks)
 
-RN Firebase 26은 Firebase iOS SDK를 Swift Package Manager로 가져오며, SPM은 `expo-build-properties` → `ios.useFrameworks: 'dynamic'`(템플릿 기본)이 필수다. `'static'`만 단독으로 쓰면 `pod install`이 실패한다. `patches/@react-native-firebase+crashlytics+26.4.0.patch`(`postinstall`에서 적용)가 RNFB 26.4.0 Crashlytics dSYM 단계가 모든 iOS 빌드를 실패시키는 문제를 막는다 — RN Firebase를 올리면 패치를 지운다. 상세: [`firebase/README.md`](./firebase/README.md).
+RN Firebase 27은 Firebase iOS SDK를 Swift Package Manager로만 가져오며, SPM은 `expo-build-properties` → `ios.useFrameworks: 'dynamic'`(템플릿 기본)이 필수다. `'static'`을 쓰면 `pod install`이 실패한다. 상세: [`firebase/README.md`](./firebase/README.md).
 
 ### .easignore 설정
 
-EAS는 프로젝트를 압축할 때 `.gitignore` **대신** `.easignore`를 쓰므로, 템플릿의 [`.easignore`](./.easignore)는 모든 시크릿 패턴(`.env*`, `*.p12`, `*.jks`, `credentials.json` 등)을 반복하고 스토어 에셋·툴링도 제외한다. `plugins/`와 `patches/`는 절대 제외하지 않는다 — 빌드 서버의 prebuild와 `postinstall`에 필요하다.
+EAS는 프로젝트를 압축할 때 `.gitignore` **대신** `.easignore`를 쓰므로, 템플릿의 [`.easignore`](./.easignore)는 모든 시크릿 패턴(`.env*`, `*.p12`, `*.jks`, `credentials.json` 등)을 반복하고 스토어 에셋·툴링도 제외한다. `plugins/`는 절대 제외하지 않는다 — 빌드 서버의 prebuild에 필요하다.
 
 ### 앱 크기 최적화
 

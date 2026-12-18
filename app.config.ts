@@ -91,14 +91,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'expo-build-properties',
         {
           ios: {
-            // RN Firebase 26 pulls the Firebase iOS SDK via Swift Package Manager, which
-            // requires dynamic frameworks. Never set 'static' alone — pod install fails.
-            // Static opt-out: RNFB app plugin { ios: { disableSPM: true } } + 'static'
-            // + forceStaticLinking listing every RNFB pod (RNFBApp, RNFBAnalytics, ...).
+            // RN Firebase 27 pulls the Firebase iOS SDK only via Swift Package Manager, which
+            // requires dynamic frameworks. Never set 'static' — pod install fails.
             useFrameworks: 'dynamic',
-            // UIScene life cycle (opt-in on SDK 57, default on SDK 58). Apps built with the
-            // iOS 27 SDK (Xcode 27) don't launch correctly without it.
-            enableSceneSupport: true,
           },
           // Play flags release bundles with 0% obfuscation (DEX optimization). R8 shrinks + obfuscates.
           android: {

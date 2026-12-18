@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { env } from '@/shared/config';
 import {
   EAnalyticsEvent,
@@ -10,7 +9,7 @@ import type { IAnalyticsAdapter } from './types';
 
 function resolveAdapter(): IAnalyticsAdapter {
   // Expo Go does not bundle native Firebase — fall back to noop to avoid crash.
-  if (Constants.appOwnership === 'expo') return noopAnalytics;
+  if (env.IS_EXPO_GO) return noopAnalytics;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require('./firebase') as {

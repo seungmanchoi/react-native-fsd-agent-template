@@ -33,11 +33,11 @@ npm install @react-native-firebase/crashlytics@<같은 버전>
 - `plugins` 에서 `'@react-native-firebase/app'` 바로 다음에 `'@react-native-firebase/crashlytics'` 를 넣는다. 이 plugin 이 Android Gradle plugin 과 iOS dSYM 업로드 빌드 단계를 추가한다.
 - `expo-build-properties` 의 iOS 링크 방식은 앱이 이미 쓰는 값을 유지한다.
   - `useFrameworks: 'static'` + `forceStaticLinking` 을 쓰는 앱(RNFB ≤25 + AdMob 조합): 목록에 `'RNFBCrashlytics'` 를 추가한다.
-  - RNFB 26(SPM)은 `'dynamic'` 이 필수다(템플릿 기본).
+  - RNFB 26+(SPM)은 `'dynamic'` 이 필수다(템플릿 기본). RNFB 27 은 SPM 전용이다.
 
-## 3. dSYM 업로드 실패가 빌드를 깨지 않게 — patch-package
+## 3. dSYM 업로드 실패가 빌드를 깨지 않게
 
-`node_modules/@react-native-firebase/crashlytics/ios_config.sh` 의 `FirebaseCrashlytics/run`(그리고 SPM `upload-symbols`) 호출을 `if ! ...; then echo "warning: ..."; fi` 로 감싸고 `npx patch-package @react-native-firebase/crashlytics` 로 저장한다. 템플릿의 `patches/@react-native-firebase+crashlytics+26.4.0.patch` 와 같은 처리다. 네트워크가 없거나 Firebase 설정이 placeholder 면 업로드가 실패하는데, 이 패치가 없으면 로컬 EAS 빌드 전체가 실패한다.
+RNFB 27.1.1+ 의 `ios_config.sh` 는 dSYM 업로드가 실패하거나 멈춰도 경고만 남긴다 — 할 일이 없다. 26.x 앱은 27 로 올린다. 26.4.0 에 머물러야 하면 27.2.0 의 `ios_config.sh`(plist 를 `ios/<Target>/` 에서 찾기 + 업로드 실패 비치명 처리)를 `node_modules` 에 덮어쓰고 `npx patch-package @react-native-firebase/crashlytics` 로 저장한다. 비치명 처리만 넣으면 빌드는 통과해도 plist 를 못 찾아 dSYM 이 올라가지 않는다.
 
 ## 4. 어댑터 — 파사드 뒤에 숨긴다
 

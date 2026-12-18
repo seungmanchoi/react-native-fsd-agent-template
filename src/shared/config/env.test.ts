@@ -4,7 +4,8 @@ async function loadEnv(extra: Record<string, unknown>, isDevBundle: boolean) {
   vi.resetModules();
   vi.stubGlobal('__DEV__', isDevBundle);
   vi.doMock('expo-constants', () => ({
-    default: { appOwnership: 'standalone', expoConfig: { extra } },
+    ExecutionEnvironment: { StoreClient: 'storeClient' },
+    default: { executionEnvironment: 'standalone', expoConfig: { extra } },
   }));
   return import('./env');
 }
