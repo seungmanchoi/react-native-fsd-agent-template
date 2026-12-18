@@ -252,6 +252,7 @@ await maybeRequest(REVIEW_TRIGGERS.AFTER_TASK_COMPLETE, { uiIsIdle: true });
 |--------|------|
 | `withLocalizedAppName` | Localized home-screen app name (iOS `InfoPlist.strings` / Android `strings.xml`) |
 | `withLocalizedAttDescription` | Localized iOS ATT prompt message (no-op on Android) |
+| `withAndroidArchitectures` | Release builds compile only phone CPUs (`arm64-v8a`, `armeabi-v7a`), cutting Android build time |
 
 ---
 
@@ -267,6 +268,8 @@ cd my-app
 ```
 
 ### 2. Install Dependencies
+
+Node 24 ([`.nvmrc`](./.nvmrc); Expo SDK 58 needs Node `^22.13` or `^24.3`+).
 
 ```bash
 npm install
@@ -416,6 +419,7 @@ When an agent ends a turn with changed files, the Stop hook runs `npm run verify
 │       └── ui/                         # UI components
 │
 ├── plugins/                            # Expo config plugins
+│   ├── withAndroidArchitectures.js     # Phone-only CPU ABIs for Android builds
 │   ├── withLocalizedAppName.js         # Localized home-screen app name
 │   └── withLocalizedAttDescription.js  # Localized iOS ATT prompt
 ├── firebase/                           # GoogleService-*.{plist,json} (gitignored)

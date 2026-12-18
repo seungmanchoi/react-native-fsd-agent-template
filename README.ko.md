@@ -252,6 +252,7 @@ await maybeRequest(REVIEW_TRIGGERS.AFTER_TASK_COMPLETE, { uiIsIdle: true });
 |--------|------|
 | `withLocalizedAppName` | 홈화면 다국어 앱 이름(iOS `InfoPlist.strings` / Android `strings.xml`) |
 | `withLocalizedAttDescription` | iOS ATT 프롬프트 다국어 메시지(Android no-op) |
+| `withAndroidArchitectures` | 출시 빌드를 휴대폰 CPU(`arm64-v8a`·`armeabi-v7a`)로만 컴파일해 Android 빌드 시간을 줄임 |
 
 ---
 
@@ -267,6 +268,8 @@ cd my-app
 ```
 
 ### 2. 의존성 설치
+
+Node 24([`.nvmrc`](./.nvmrc). Expo SDK 58 은 Node `^22.13` 또는 `^24.3` 이상이 필요).
 
 ```bash
 npm install
@@ -416,6 +419,7 @@ npm run android    # Android Emulator (npm start 를 띄운 채 다른 터미널
 │       └── ui/                         # UI components
 │
 ├── plugins/                            # Expo config plugins
+│   ├── withAndroidArchitectures.js     # Phone-only CPU ABIs for Android builds
 │   ├── withLocalizedAppName.js         # Localized home-screen app name
 │   └── withLocalizedAttDescription.js  # Localized iOS ATT prompt
 ├── firebase/                           # GoogleService-*.{plist,json} (gitignored)

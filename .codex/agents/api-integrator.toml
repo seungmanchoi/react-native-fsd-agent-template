@@ -167,15 +167,17 @@ export type TAnalyticsEvent = (typeof EAnalyticsEvent)[keyof typeof EAnalyticsEv
 
 ### 화면 추적 (루트 `app/_layout.tsx` — 이미 배선됨)
 ```typescript
-// 라우트 패턴("(tabs)/explore", "user/[id]")을 기록 — ID가 들어간 raw path는 기록하지 않는다
-function useScreenTracking(): void {
+// 라우트 패턴("(tabs)/explore", "user/[id]")을 기록 — ID가 들어간 raw path는 기록하지 않는다.
+// null 형제 컴포넌트라 라우트가 바뀌어도 이것만 다시 렌더된다(RootLayout provider 트리는 그대로).
+function ScreenTracker(): null {
   const screen = useSegments().join('/') || 'index';
   useEffect(() => {
     void logScreenView(screen);
   }, [screen]);
+  return null;
 }
 ```
-- 네이티브 자동 화면 수집은 `firebase.json`의 `google_analytics_automatic_screen_reporting_enabled: false`로 끈다(중복 `screen_view` 방지). 화면별로 `useScreenTracking`을 따로 만들지 않는다.
+- 네이티브 자동 화면 수집은 `firebase.json`의 `google_analytics_automatic_screen_reporting_enabled: false`로 끈다(중복 `screen_view` 방지). 화면별 추적 코드를 따로 만들지 않는다. `useSegments()`를 RootLayout 본문에서 부르면 화면 이동마다 provider 트리 전체가 다시 렌더된다.
 - `firebase.json`의 `analytics_auto_collection_enabled: false`는 지우지 않는다 — 네이티브가 켜진 채 시작하면 JS가 끄기 전에 dev/preview 새 설치의 `first_open`·`session_start`가 production 지표로 들어간다. production은 `init()`이 켠 직후 `first_open`이 기록되고 값이 영구 저장된다. `crashlytics_auto_collection_enabled: false`는 넣지 않는다 — RNFB가 JS 설정을 다음 실행에야 반영해 production 첫 실행의 JS 이전 크래시가 업로드되지 않는다.
 
 ### Store Review 모듈 (`src/shared/store-review/`)
